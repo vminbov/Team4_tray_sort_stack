@@ -1,0 +1,95 @@
+"""D9 실습 2, 4 — 실행 기록을 정리한다: 완주 수, 멈춘 단계별 횟수, 멈춘 이유, 단계별 걸린 시간.
+
+실행: python 2_summarize_log.py                     demo_log.csv (시연마다 따로)
+      python 2_summarize_log.py ../D8/run_log.csv   D8 실행 기록 (시연 열이 없어 모드마다 따로)
+- 완주 = 2_run_all.py 결과가 「완주」인 회 (DO 켜고 끄는 순서는 D8에서 그리퍼를 보고 확인했다)
+- 시간은 결과가 「완주」인 회로 낸다. 멈춘 회는 뒤 단계 시간이 비어 있다
+- 결과는 captures/summary_<파일 이름>.json에도 저장한다. 실패 사례(failure_case)는 처음 멈춘 회이고, 멈춘 회가 없으면 가장 오래 걸린 회다. 놓을 곳이 적힌 줄이 있으면 놓을 곳별 횟수(spots)를 더한다
+"""
+
+import csv
+import json
+import sys
+from collections import Counter  # Counter: 같은 값이 몇 번 나왔는지 세어 주는 도구
+from pathlib import Path
+
+DEMO_RUNS = 4  # 본 시연 횟수 = 물체 2개 × 2 (1차 + 2차). submit.py도 이 줄을 읽는다
+STAGES = ("촬영", "검출", "좌표변환", "모션+DO")  # D8 2_run_all.py와 같은 순서
+
+
+def load(path: Path) -> list[dict[str, str]]:
+    if not path.exists():
+        maker = "D8 2_run_all.py를" if path.name == "run_log.csv" else "9_app.py real을"  # run_log.csv는 D8이, demo_log.csv는 시연 앱이 쓴다
+        raise SystemExit(f"{path.as_posix()} 파일이 없습니다. {maker} 먼저 실행하세요.")
+    with path.open(encoding="utf-8-sig", newline="") as f:
+        rows = list(csv.DictReader(f))
+    if not rows or "결과" not in rows[0]:
+        raise SystemExit(f"{path.as_posix()} 파일에 결과 열이 없습니다. demo_log.csv나 run_log.csv를 주세요.")
+    return rows
+
+
+def summarize(name: str, rows: list[dict[str, str]]) -> dict:
+    print(f"\n[{name}]  {len(rows)}회")
+    finished = [r for r in rows if r["결과"] == "완주"]
+    print(f"완주 {len(finished)}/{len(rows)}")
+
+    stops = Counter(r["결과"] for r in rows)
+    counts = []
+    for i, s in enumerate(STAGES, 1):
+        counts.append(f"{i} {s} {stops[f'{i}단계 {s}']}")
+    print("멈춘 단계: " + " · ".join(counts))
+
+    reasons = Counter((r["결과"], r["멈춘 이유"]) for r in rows if r["결과"] != "완주")
+    for (stage, reason), n in reasons.most_common():
+        nums = [r["회"] for r in rows if (r["결과"], r["멈춘 이유"]) == (stage, reason) and r.get("회")]  # demo_log.csv는 회 번호가 있고 run_log.csv는 없다
+        where = f": {', '.join(nums)}회째" if nums else ""
+        print(f"  {stage}: {reason}  ({n}건{where})")
+
+    result = {
+        "runs": len(rows),
+        "done": len(finished),
+        "results": dict(stops),
+        "reasons": [{"result": st, "reason": why, "n": n} for (st, why), n in reasons.most_common()],
+        "avg_s": {},
+        "max_s": {},
+        "slowest_stage": "",
+        "failure_case": {},
+        "spots": dict(Counter(r["놓을 곳"] for r in rows if r.get("놓을 곳"))),
+    }
+    if result["spots"]:
+        print("놓을 곳: " + " · ".join(f"{spot} {n}회" for spot, n in result["spots"].items()))
+    stopped = [r for r in rows if r["결과"] != "완주"]
+    if stopped:
+        first = stopped[0]
+        result["failure_case"] = {"result": first["결과"], "reason": first["멈춘 이유"], "time": first.get("시각", "")}
+
+    if not finished:
+        print("완주한 회가 없어 단계별 시간을 내지 않습니다.")
+        return result
+    times = {s: [float(r[f"{s}_s"]) for r in finished] for s in STAGES}
+    print("단계별 시간 (완주한 회, s): " + " · ".join(f"{s} 평균 {sum(v) / len(v):.1f} 최대 {max(v):.1f}" for s, v in times.items()))
+    slow = max(times, key=lambda s: sum(times[s]))
+    print(f"가장 오래 걸린 단계: {slow}")
+    result["avg_s"] = {s: round(sum(v) / len(v), 2) for s, v in times.items()}
+    result["max_s"] = {s: round(max(v), 2) for s, v in times.items()}
+    result["slowest_stage"] = slow
+    if not stopped:
+        worst = max(finished, key=lambda r: sum(float(r[f"{s}_s"]) for s in STAGES))
+        result["failure_case"] = {"result": "가장 오래 걸린 회", "reason": worst["멈춘 이유"], "time": worst.get("시각", "")}
+    return result
+
+
+def main() -> None:
+    path = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("demo_log.csv")
+    groups: dict[str, list[dict[str, str]]] = {}
+    for r in load(path):
+        name = f"시연 {r['시연']}  {r['모드']}" if "시연" in r else f"{path.name}  {r['모드']}"
+        groups.setdefault(name, []).append(r)
+    summary = {name: summarize(name, rows) for name, rows in groups.items()}
+    out = Path("captures") / f"summary_{path.stem}.json"
+    out.parent.mkdir(exist_ok=True)
+    out.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

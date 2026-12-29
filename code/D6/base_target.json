@@ -1,0 +1,23 @@
+{
+  "name": "1_box",
+  "x_mm": 368.1,
+  "y_mm": -25.5,
+  "z_mm": 45.6,
+  "table_z_mm": -27.4,
+  "height_mm": 73.0,
+  "yaw_base_deg": -80.9,
+  "spread_ratio": 1.56,
+  "points": 54836,
+  "image_angle_deg": -8.5,
+  "one_point_mm": [
+    368.7,
+    -25.6,
+    44.8
+  ],
+  "camera_mm": [
+    -97.5,
+    -64.4,
+    469.8
+  ],
+  "practice": false
+}

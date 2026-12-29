@@ -1,0 +1,11 @@
+{
+  "class": 1,
+  "name": "1_Box_1_black",
+  "score": 0.98,
+  "u": 706.5,
+  "v": 541.3,
+  "z_mm": 372.2,
+  "angle_deg": -89.0,
+  "color": "captures/scene_color.png",
+  "depth": "captures/scene_depth.tiff"
+}

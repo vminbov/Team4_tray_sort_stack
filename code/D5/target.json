@@ -1,0 +1,13 @@
+{
+  "class": 1,
+  "name": "1_box",
+  "score": 1.0,
+  "u": 294.9,
+  "v": 283.0,
+  "z_mm": 469.8,
+  "z_top_mm": 465.9,
+  "angle_deg": -8.5,
+  "color": "captures/scene_color.png",
+  "depth": "captures/scene_depth.tiff",
+  "mask": "captures/target_mask.png"
+}
