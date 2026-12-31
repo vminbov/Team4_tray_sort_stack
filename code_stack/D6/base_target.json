@@ -1,0 +1,23 @@
+{
+  "name": "sample_CIR_70",
+  "x_mm": 307.9,
+  "y_mm": -263.9,
+  "z_mm": 12.7,
+  "table_z_mm": -21.3,
+  "height_mm": 34.1,
+  "yaw_base_deg": null,
+  "spread_ratio": 1.05,
+  "points": 45936,
+  "image_angle_deg": 0.0,
+  "one_point_mm": [
+    306.4,
+    -263.5,
+    -7.0
+  ],
+  "camera_mm": [
+    79.6,
+    42.0,
+    539.9
+  ],
+  "practice": false
+}
