@@ -6,7 +6,7 @@ code_stack 샘플 4종(sample_REC_70, sample_REC_50, sample_CIR_70, sample_CIR_5
 
 - stack_model.pt → 이름을 model.pt로 바꿔 code_stack\D5 와 code_stack\D4 에 넣기
 - stack_D3_captures.zip → code_stack\D3 에 풀기 (captures 폴더)
-- stack_D3_labels.zip → code_stack\D3 에 풀기 (labels, excluded, blobs 폴더)
+- stack_D3_labels.zip → code_stack\D3 에 풀기 (labels, excluded 폴더)
 - stack_D4_dataset.zip → code_stack\D4 에 풀기 (dataset 폴더)
 
 ## 공유 문서
