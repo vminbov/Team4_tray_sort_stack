@@ -1,2 +1,17 @@
 model.pt
 *.zip
+__pycache__/
+_to_delete/
+code_stack/cleanup.ps1
+code_stack/D3/captures/
+code_stack/D3/labels/
+code_stack/D3/excluded/
+code_stack/D3/blobs/
+code_stack/D4/dataset/
+code_stack/D5/captures/
+code_stack/D5/objects.csv
+code_stack/D5/runs.csv
+code_stack/D6/captures/
+code_stack/D6/handeye/
+code_stack/D7/stack_count.json
+code_stack/D8/captures/
